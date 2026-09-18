@@ -8,7 +8,7 @@ package okiffsdk
 #cgo linux,arm64 LDFLAGS: -L${SRCDIR}/lib/linux_arm64
 #cgo darwin,amd64 LDFLAGS: -L${SRCDIR}/lib/darwin_amd64
 #cgo darwin,arm64 LDFLAGS: -L${SRCDIR}/lib/darwin_arm64
-#cgo LDFLAGS: -lokiff_sdk -lpaho-mqtt3c -lcjose -ljansson -lpthread -lstdc++
+#cgo LDFLAGS: -lokiff_sdk -lpaho-mqtt3cs -lcjose -ljansson -lpthread -lstdc++
 #include "okiff_sdk_capi.h"
 #include <stdlib.h>
 
@@ -84,6 +84,7 @@ func New() *SDK {
 // Init initializes the MQTT client. Must be called before Connect.
 func (s *SDK) Init(
 	clientId, brokerHost, protocol, username, password string,
+	caFile, certFile, keyFile string,
 	cleanSession bool,
 	resumeSubs bool,
 	connectRetry bool,
@@ -102,6 +103,9 @@ func (s *SDK) Init(
 	cProtocol := C.CString(protocol)
 	cUsername := C.CString(username)
 	cPassword := C.CString(password)
+	cCaFile := C.CString(caFile)
+	cCertFile := C.CString(certFile)
+	cKeyFile := C.CString(keyFile)
 	var cEdition *C.char
 	if edition == "" {
 		edition = "Community"
@@ -113,6 +117,9 @@ func (s *SDK) Init(
 	defer C.free(unsafe.Pointer(cProtocol))
 	defer C.free(unsafe.Pointer(cUsername))
 	defer C.free(unsafe.Pointer(cPassword))
+	defer C.free(unsafe.Pointer(cCaFile))
+	defer C.free(unsafe.Pointer(cCertFile))
+	defer C.free(unsafe.Pointer(cKeyFile))
 	defer C.free(unsafe.Pointer(cEdition))
 
 	cCleanSession := C.int(0)
@@ -137,6 +144,7 @@ func (s *SDK) Init(
 	}
 
 	rc := C.okiff_init(s.handle, cClientId, cBrokerHost, cProtocol, cUsername, cPassword,
+		cCaFile, cCertFile, cKeyFile,
 		cCleanSession, cResumeSubs, cConnectRetry, cAutoReconnect,
 		C.int(connectRetryInterval), C.int(maxReconnectInterval),
 		C.int(keepAlive), C.int(pingTimeout), C.int(writeTimeout),

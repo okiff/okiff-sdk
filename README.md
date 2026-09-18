@@ -1,22 +1,24 @@
 # okiff-sdk
 
 Go SDK for connecting to and communicating over MQTT brokers.
-Built as a precompiled static library with CGo bindings for performance and ease of deployment.
+Built as a precompiled static library for performance, stability and ease of deployment.
 
 ---
 
 ## Requirements
 
 - Go 1.23 or later
-- Linux x86-64
+- Linux x86-64 / ARM64
 - GCC (CGo build toolchain)
-- `libpaho-mqtt3c` installed system-wide
+- `libpaho-mqtt3cs` (SSL/TLS-capable Paho MQTT C client) installed system-wide
 
 Install on Debian/Ubuntu:
 
 ```bash
-sudo apt install gcc libpaho-mqtt3c-dev
+sudo apt install gcc libpaho-mqtt-dev
 ```
+
+(older Debian/Ubuntu releases package this as `libpaho-mqtt3c-dev` instead — either way, make sure `libpaho-mqtt3cs.so` is installed, not just the non-SSL `libpaho-mqtt3c.so`, or `ssl://` connections will fail with `BAD_PROTOCOL`)
 
 Install on Manjaro/Arch:
 
@@ -64,10 +66,25 @@ func main() {
     // Initialize and connect
     if err := sdk.Init(
         "my_client",
-        "broker.example.com:1883",
+        "broker.example.com:port",
         "tcp",
         "username",
-        "password",
+        "password/JWT",
+        "ca_file",
+        "cert_file",
+        "key_file",
+        "clean_session",
+        "resume_subs",
+        "connect_retry",
+        "auto_reconnect",
+        "connect_retry_interval",
+        "max_reconnect_interval",
+        "keep_alive",
+        "ping_timeout",
+        "write_timeout",
+        "order_matters",
+        "connect_timeout",
+        "client_type"
     ); err != nil {
         fmt.Println("Init error:", err)
         return
@@ -106,11 +123,26 @@ import (
 
 func main() {
     client, err := okiffsdk.Init(
-        "my_client",
-        "broker.example.com:1883",
-        "tcp",
-        "username",
-        "password",
+        'my_client',
+        'broker.example.com:port',
+        'tcp',
+        'username',
+        'password',
+        'ca_file',
+        'cert_file',
+        'key_file',
+        'clean_session',
+        'resume_subs',
+        'connect_retry',
+        'auto_reconnect',
+        'connect_retry_interval',
+        'max_reconnect_interval',
+        'keep_alive',
+        'ping_timeout',
+        'write_timeout',
+        'order_matters',
+        'connect_timeout',
+        'client_type'
     )
     if err != nil {
         panic(err)
@@ -133,7 +165,7 @@ Allocates and returns a new SDK instance.
 
 ---
 
-### `Init(clientId, brokerHost, protocol, username, password string) error`
+### `Init(clientId, brokerHost, protocol, username, password, caFile, certFile, keyFile string, ...) error`
 
 Initializes the SDK. Must be called before `Connect`.
 
@@ -144,6 +176,21 @@ Initializes the SDK. Must be called before `Connect`.
 | `protocol` | `string` | Transport protocol: `"tcp"` or `"ssl"` |
 | `username` | `string` | Authentication username |
 | `password` | `string` | Authentication password |
+| `caFile` | `string` | Path to the CA/trust-store certificate (for TLS/mTLS, e.g. `"ssl"` protocol). Pass `""` to skip |
+| `certFile` | `string` | Path to the client certificate (for mTLS). Pass `""` to skip |
+| `keyFile` | `string` | Path to the client private key (for mTLS). Pass `""` to skip |
+| `cleanSession` | `bool` | Start a clean MQTT session |
+| `resumeSubs` | `bool` | Restore subscriptions after reconnect |
+| `connectRetry` | `bool` | Retry the initial connection if it fails |
+| `autoReconnect` | `bool` | Automatically reconnect after disconnect |
+| `connectRetryInterval` | `int` | Initial retry interval (seconds) |
+| `maxReconnectInterval` | `int` | Maximum reconnect interval (seconds) |
+| `keepAlive` | `int` | MQTT keep-alive interval (seconds) |
+| `pingTimeout` | `int` | Ping response timeout (seconds) |
+| `writeTimeout` | `int` | Socket write timeout (seconds) |
+| `orderMatters` | `bool` | Preserve message ordering |
+| `connectTimeout` | `int` | Connection timeout (seconds) |
+| `edition` | `str` | SDK edition (for example `"Community"` or `"Enterprise"`) |
 
 **Returns:** `nil` on success, `error` if the internal client cannot be created.
 
