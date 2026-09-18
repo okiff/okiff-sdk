@@ -14,17 +14,16 @@ Built as a precompiled static library for performance, stability and ease of dep
 
 Install on Debian/Ubuntu:
 
+
 ```bash
-sudo apt install gcc libpaho-mqtt-dev
+sudo apt install gcc g++ make pkg-config libpaho-mqtt-dev libjansson-dev
+```
+
+```bash
+sudo apt install -y libcjose-dev
 ```
 
 (older Debian/Ubuntu releases package this as `libpaho-mqtt3c-dev` instead — either way, make sure `libpaho-mqtt3cs.so` is installed, not just the non-SSL `libpaho-mqtt3c.so`, or `ssl://` connections will fail with `BAD_PROTOCOL`)
-
-Install on Manjaro/Arch:
-
-```bash
-sudo pacman -S gcc paho-mqtt-c
-```
 
 ---
 
